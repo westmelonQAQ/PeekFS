@@ -16,6 +16,15 @@ fs                     # 交互式 TUI
 ```
 零依赖，无需 root。`fs` 首次运行自动拉起后台服务。
 
+### TUI
+
+```bash
+fs                       # 启动交互界面
+
+[time↑]  size   name   [Update]    ← → 切换 | Tab 触发
+↑↓ 浏览 | Enter 打开文件 | Esc 退出
+```
+
 ### 命令行
 
 ```bash
@@ -32,14 +41,7 @@ fs --update              # 强制全量重扫
 fs --only /tmp keyword   # 独立模式（不启动 daemon）
 ```
 
-### TUI
 
-```bash
-fs                       # 启动交互界面
-
-[time↑]  size   name   [Update]    ← → 切换 | Tab 触发
-↑↓ 浏览 | Enter 打开文件 | Esc 退出
-```
 
 ## 安装
 
