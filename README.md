@@ -10,9 +10,11 @@ curl -fsSL <release-url>/fs -o fs
 chmod +x fs && ./install.sh
 
 # 2. 搜索
+例：
 fs main.cpp
 fs cpp --sort time --since 1h
-fs                     # 交互式 TUI
+TUI搜索：
+fs                
 ```
 零依赖，无需 root。`fs` 首次运行自动拉起后台服务。
 
