@@ -1,7 +1,6 @@
 # PeekFS
 
-Linux 终端即时文件搜索工具 — 毫秒级全盘搜索，类似 Windows Everything 的原生体验。
-
+Linux 终端即时文件搜索工具
 ## 快速开始
 
 ```bash
@@ -14,19 +13,7 @@ fs main.cpp
 fs cpp --sort time --since 1h
 fs                     # 交互式 TUI
 ```
-
-单一二进制，零依赖，无需 root。`fs` 首次运行自动拉起后台服务。
-
-## 功能
-
-- **零配置**：单个静态二进制，无依赖，拷到任何 x86-64 Linux 直接跑
-- **毫秒级搜索**：94 万文件子串搜索 ~15ms，前缀搜索 <1ms
-- **实时更新**：inotify 监控 + mtime 轮询保证索引与磁盘一致
-- **智能过滤**：`--type py --since 1h --sort size --larger 10M`
-- **交互界面**：ANSI 终端 UI，实时搜索、关键词高亮、键盘导航
-- **自动管理**：首次搜索自动拉起 daemon，无需手动维护后台进程
-
-## 用法
+零依赖，无需 root。`fs` 首次运行自动拉起后台服务。
 
 ### 命令行
 
@@ -55,7 +42,7 @@ fs                       # 启动交互界面
 
 ## 安装
 
-### 用户级（推荐）
+### 用户级
 
 ```bash
 ./install.sh
@@ -64,15 +51,7 @@ fs                       # 启动交互界面
 
 脚本把 `fs` 复制到 `~/.local/bin/` 并写入 PATH。
 
-### 系统级
-
-```bash
-mkdir build && cd build
-cmake .. && make -j$(nproc)
-sudo make install          # → /usr/local/bin/fs
-```
-
-### 静态编译（跨机器分发）
+### 静态编译
 
 ```bash
 cmake -DSTATIC_BUILD=ON .. && make -j$(nproc)
