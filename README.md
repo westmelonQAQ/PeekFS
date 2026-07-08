@@ -1,7 +1,8 @@
 # PeekFS
 
-Linux 终端即时文件搜索工具
-利用inotify监视事件，搭配mtime 轮询和热度机制，实时更新。
+- 一个Linux 终端即时文件搜索工具。
+
+- 利用inotify监视事件，搭配mtime 轮询和热度机制，实时更新。
 ## 快速开始
 
 ```bash
