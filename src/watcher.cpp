@@ -254,8 +254,12 @@ void Watcher::process_events() {
     char buf[4096 * 4];
     ssize_t n = read(inotify_fd_, buf, sizeof(buf));
     if (n <= 0) {
-        if (n < 0 && errno != EAGAIN)
-            std::cerr << "[watcher] read error: " << std::strerror(errno) << "\n";
+        if (n < 0 && errno != EAGAIN) {
+            static int err_count = 0;
+            if (err_count++ == 0)
+                std::cerr << "[watcher] read error: " << std::strerror(errno)
+                          << " (suppressed)\n";
+        }
         return;
     }
 

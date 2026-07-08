@@ -203,7 +203,11 @@ static void scan_dir(const fs::path& dir, std::vector<FileEntry>& entries,
             if (::lstat(p.c_str(), &st) == 0) { sz = st.st_size; mt = st.st_mtime; }
             entries.emplace_back(p.filename().string(), p.string(), sz, mt);
         } else if (is_dir) {
-            // 递归扫描子目录
+            // 目录自身收入索引（is_dir=true），同时递归扫描子目录
+            struct stat st{}; time_t mt = 0;
+            if (::lstat(p.c_str(), &st) == 0) mt = st.st_mtime;
+            entries.emplace_back(p.filename().string(), p.string(),
+                                 static_cast<std::uintmax_t>(st.st_size), mt, true);
             scan_dir(p, entries, sub_mounts, exclude_dirs, progress);
         } else {
             // 普通文件

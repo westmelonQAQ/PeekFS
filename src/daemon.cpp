@@ -89,6 +89,7 @@ int Daemon::run() {
     setsid();
     close(STDIN_FILENO);
     close(STDOUT_FILENO);
+    close(STDERR_FILENO);
 
     // 尽早写入 PID 文件
     write_pid();
@@ -296,17 +297,21 @@ void Daemon::handle_client(int client_fd) {
             }
             auto results = index_->search(query);
             for (const auto& r : results) watcher_->on_search_hit(r.fullpath);
-            // Sort full result set before truncation
+            // Sort: files before dirs, then by selected dimension
             // (skip name asc — search() already returns filename-sorted results)
             if (sort_col == "time")
                 std::sort(results.begin(), results.end(), [sort_asc](auto& a, auto& b) {
+                    if (a.is_dir != b.is_dir) return a.is_dir < b.is_dir;
                     return sort_asc ? a.mtime < b.mtime : a.mtime > b.mtime; });
             else if (sort_col == "size")
                 std::sort(results.begin(), results.end(), [sort_asc](auto& a, auto& b) {
+                    if (a.is_dir != b.is_dir) return a.is_dir < b.is_dir;
                     return sort_asc ? a.size < b.size : a.size > b.size; });
-            else if (sort_col == "name" && !sort_asc)
-                std::sort(results.begin(), results.end(), [](auto& a, auto& b) {
-                    return ci_compare(a.filename, b.filename) > 0; });
+            else if (sort_col == "name")
+                std::sort(results.begin(), results.end(), [sort_asc](auto& a, auto& b) {
+                    if (a.is_dir != b.is_dir) return a.is_dir < b.is_dir;
+                    int c = ci_compare(a.filename, b.filename);
+                    return sort_asc ? c < 0 : c > 0; });
             fprintf(stream, "FLASHFIND/1\n");
             send_results(stream, results);
         }
@@ -348,17 +353,17 @@ void Daemon::handle_client(int client_fd) {
     fclose(stream);
 }
 
-void Daemon::send_results(FILE* stream, const std::vector<FileEntry>& results) {
-    static constexpr size_t MAX_RESULTS = 1000;
+void Daemon::send_results(FILE* stream, const std::vector<FileEntry>& results,
+                          size_t limit) {
     size_t total = results.size();
-    size_t shown = std::min(total, MAX_RESULTS);
+    size_t shown = (limit > 0 && total > limit) ? limit : total;
     for (size_t i = 0; i < shown; i++) {
         const auto& r = results[i];
         fprintf(stream, "%s\t%ju\t%ld\n", r.fullpath.c_str(),
                 static_cast<std::uintmax_t>(r.size),
                 static_cast<long>(r.mtime));
     }
-    if (total > MAX_RESULTS)
+    if (limit > 0 && total > limit)
         fprintf(stream, "END %zu/%zu\n", shown, total);
     else
         fprintf(stream, "END %zu\n", total);

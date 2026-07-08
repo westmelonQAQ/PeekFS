@@ -44,8 +44,9 @@ private:
     void setup_socket();                           // 创建并绑定 Unix socket
     void accept_loop();                            // 主循环，每客户端一个线程
     void handle_client(int client_fd);             // 解析协议并处理请求
-    void send_results(FILE* stream,                // 发送搜索结果（含截断到 1000）
-                      const std::vector<FileEntry>& results);
+    void send_results(FILE* stream,
+                      const std::vector<FileEntry>& results,
+                      size_t limit = 1000);        // 0=unlimited
     void cleanup();                                // 关闭 socket、清理 PID 文件
     bool check_running();                          // 检查 PID 文件中的进程是否存活
     void write_pid();                              // 写入当前进程 PID

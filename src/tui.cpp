@@ -332,7 +332,7 @@ int ff::run_tui(const std::string& only_path) {
         std::string self = std::filesystem::read_symlink("/proc/self/exe");
         pid_t pid = fork();
         if (pid == 0) {
-            close(STDIN_FILENO); close(STDOUT_FILENO);
+            close(STDIN_FILENO); close(STDOUT_FILENO); close(STDERR_FILENO);
             execl(self.c_str(), self.c_str(), "--daemon", (char*)nullptr);
             _exit(1);
         }

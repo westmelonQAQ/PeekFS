@@ -205,8 +205,8 @@ static bool ensure_daemon() {
     pid_t pid = fork();
     if (pid < 0) { std::cerr << "fork failed\n"; return false; }
     if (pid == 0) {
-        // 子进程：关闭 stdio，脱离终端（和 fsd 行为一致）
-        close(STDIN_FILENO); close(STDOUT_FILENO);
+        // 子进程：关闭 stdio + stderr，不干扰前端显示
+        close(STDIN_FILENO); close(STDOUT_FILENO); close(STDERR_FILENO);
         execl(self.c_str(), self.c_str(), "--daemon", (char*)nullptr);
         _exit(1);
     }
@@ -312,7 +312,8 @@ void print_results(const std::vector<ff::FileEntry>& results, double elapsed_ms)
               << " (" << std::fixed << std::setprecision(2) << elapsed_ms << "ms)\n";
     for (const auto& r : results) {
         std::cout << r.fullpath;
-        if (r.size > 0) {
+        if (r.is_dir) std::cout << "/";
+        if (r.size > 0 && !r.is_dir) {
             std::cout << "  [" << r.size;
             if (r.size >= 1024) std::cout << " / " << (r.size >> 10) << "K";
             std::cout << "]";

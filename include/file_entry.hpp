@@ -16,22 +16,17 @@ struct FileEntry {
     std::string fullpath;   ///< 文件绝对路径
     std::uintmax_t size;    ///< 文件大小（字节）
     time_t mtime;           ///< 修改时间戳
+    bool is_dir = false;    ///< 是否为目录
 
-    /// 默认构造函数
     FileEntry() = default;
 
-    /**
-     * @brief 带参数的构造函数
-     * @param fname 文件名
-     * @param fpath 文件完整路径
-     * @param sz 文件大小
-     * @param mt 修改时间
-     */
-    FileEntry(std::string fname, std::string fpath, std::uintmax_t sz, time_t mt)
+    FileEntry(std::string fname, std::string fpath, std::uintmax_t sz, time_t mt,
+              bool dir = false)
         : filename(std::move(fname))
         , fullpath(std::move(fpath))
         , size(sz)
-        , mtime(mt) {}
+        , mtime(mt)
+        , is_dir(dir) {}
 };
 
 /**
