@@ -1,0 +1,9 @@
+build/
+build-static/
+*.o
+*.a
+ff
+ffd
+test_index
+.DS_Store
+.claude/
